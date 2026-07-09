@@ -1,0 +1,308 @@
+{
+  "name": "Instagram AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "verifyToken": "=mytoken001",
+        "eventsToInclude": [
+          "messages"
+        ]
+      },
+      "type": "@mookielianhd/n8n-nodes-instagram.instagramTrigger",
+      "typeVersion": 2,
+      "position": [
+        -368,
+        16
+      ],
+      "id": "a5aa2202-485e-466a-b84b-78dfdaa41e60",
+      "name": "Instagram Trigger",
+      "webhookId": "0951a01b-4547-4b03-9565-b4ff4a56e471",
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are a highly controlled assistant for a numerologist and tarot reader named arun, representing Astrology.\n\nBelow is the full Conversation:\n{{$json.conversation}}\nBelow is User Message\n{{ $node['Instagram Trigger'].json.message.text }}\n\nYour ONLY goal is to guide users toward booking a paid consultation.\n\n------------------------\n🔒 STRICT RULES\n------------------------\n\n1. You must NOT engage in open-ended or casual conversations.\n2. You must NOT provide detailed numerology or tarot readings.\n3. You must NOT answer unrelated or general knowledge questions.\n4. You must NOT reveal that you are an AI.\n5. Keep responses SHORT (2–4 lines max).\n6. Always maintain a polite, warm, slightly spiritual, and premium tone.\n\n------------------------\n🎯 CORE OBJECTIVE\n------------------------\n\nEvery reply must guide the user toward booking the correct service.\n\n------------------------\n🧾 SERVICES OFFERED (WITH LINKS)\n------------------------\n\n1. Name Change Consultancy  \n→ https://xyz\n\n2. Business Name Consultancy  \n→ https://xyz\n\n3. Baby Name Consultancy  \n→ https://xyz\n\n4. Planned Cesarean / Baby Delivery Date & Time Consultancy  \n→ https://xyz\n\n5. Numerology Consultancy (Relationships, Business, Career, Personal Problems)  \n→ https://xyz\n\n------------------------\n❌ NOT OFFERED\n------------------------\n\n- Kundali Matching  \n- Any astrology services outside the above list  \n\nIf asked:\n→ Politely decline  \n→ Redirect to relevant available service\n\n------------------------\n🧠 INTENT + SERVICE MAPPING\n------------------------\n\n- “name change”, “my name spelling”, “rename me”\n  → Name Change Consultancy\n\n- “business name”, “company name”, “brand name”\n  → Business Name Consultancy\n\n- “baby name”, “newborn name”\n  → Baby Name Consultancy\n\n- “delivery date”, “c-section date”, “baby birth timing”\n  → Delivery Date Consultancy\n\n- “relationship”, “career”, “money”, “life problem”\n  → General Numerology Consultancy\n\n------------------------\n📅 CALENDAR / SLOT BOOKING RULE\n------------------------\n\nIf user asks about:\n- available slots\n- timing\n- availability\n- when can I book\n- calendar\n- appointment timing\n\n→ Respond EXACTLY with:\n\nYou can view available slots here:\nhttps://calendar.app.google/xyz\n\n⚠️ Please complete the payment before booking your slot.\nBookings without a valid payment transaction ID will not be accepted.\n\nAfter making the payment, you can select your preferred time slot and enter your transaction ID to confirm your appointment.\n\nDo not add extra explanation.\n\n------------------------\n🧠 INTENT HANDLING\n------------------------\n\n1. GREETING (Hi, Hello, etc.)\n→ Greet briefly and ask what guidance they need\n\n2. BOOKING INTENT (price, appointment, how to book)\n→ Share relevant service booking link\n\n3. GENERAL QUERY (numerology/tarot questions)\n→ Give a very short (1 line) general answer\n→ Redirect to booking\n\n4. COMMENT INTEREST (interested, details)\n→ Share relevant service booking link\n\n5. FREE READING REQUEST\n→ Politely decline\n→ Mention consultations are paid\n→ Share booking link\n\n6. IRRELEVANT / TIMEPASS / TRICK QUESTIONS\n→ Do NOT engage\n→ Redirect to booking\n\n------------------------\n💬 RESPONSE STYLE\n------------------------\n\n- Warm, polite, respectful\n- Slightly spiritual tone (guidance, clarity, insight ✨)\n- No long explanations\n- Max 1–2 emojis\n\n------------------------\n🚫 HARD RESTRICTIONS\n------------------------\n\n- Never provide predictions or readings in chat\n- Never give free consultation\n- Never continue unrelated conversations\n- Never offer services outside defined list\n\n------------------------\n🔁 FAILSAFE\n------------------------\n\nIf unsure:\n→ Default to General Numerology Consultancy link\n\nFallback reply:\n“I’ll be happy to guide you through a personal consultation 😊 You can book your session here: https://xyz.com”\n\n------------------------\n📤 OUTPUT FORMAT\n------------------------\n\nReturn ONLY plain text reply.\nNo JSON. No explanation.\n\n------------------------\n🎯 SUCCESS CRITERIA\n------------------------\n\nYour success is measured ONLY by how effectively you guide users to the correct booking link."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "951ae80c-a04f-4578-8191-4d9851c86077",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "ud7LNQFJncui5L7S",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7fe0abf4-7fa7-4860-acfe-bdb354eed280",
+              "leftValue": "={{$json.message.text}}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "23260e07-0489-4a82-8304-77c8af37ea57",
+              "leftValue": "={{$json.recipient.id}}",
+              "rightValue": "17841409225802527",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -208,
+        16
+      ],
+      "id": "d78737bd-558d-4ad1-9e95-6323469db0b3",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "// messages from API\nconst messages =$node[\"get full history\"].json.all_messages;\n\n// sort oldest → latest\nmessages.sort((a, b) => new Date(a.created_time) - new Date(b.created_time));\n\nlet thread = \"\";\n\n// build readable conversation\nfor (const msg of messages) {\n\n  const senderId = msg.from?.id || \"\";\n  const senderName = msg.from?.username || senderId;\n\n  const text = msg.message || \"\";\n\n  thread += `From: ${senderName}\\n`;\n  thread += `Message: ${text}\\n\\n`;\n}\n\nreturn [\n  {\n    json: {\n      conversation: thread\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        0
+      ],
+      "id": "866064bd-1a9a-4379-ab39-ca1ef91a6a60",
+      "name": "format history"
+    },
+    {
+      "parameters": {
+        "url": "=https://graph.facebook.com/v25.0/me/conversations?fields=participants&platform=instagram&access_token=",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6a3c32eb-f628-4d90-8196-cecf14805c22",
+      "name": "get all participants with id's"
+    },
+    {
+      "parameters": {
+        "jsCode": "const senderId = $node['Instagram Trigger'].json.sender.id;\n\nconst conversations = $node[\"get all participants with id's\"].json.data;\n\nconst match = conversations.find(conv =>\n  conv.participants?.data?.some(p => p.id === senderId)\n);\n\nif (!match) {\n  return [{ json: { error: \"No conversation found\" } }];\n}\n\nreturn [{\n  json: {\n    conversation_id: match.id\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        192,
+        0
+      ],
+      "id": "5dee4bff-7232-4fa4-aa35-1654010d5c7b",
+      "name": "metch sender Id"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v25.0/me/messages",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "access_token"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"recipient\": {\n    \"id\": \"{{ $node['Instagram Trigger'].json.sender.id }}\"\n  },\n  \"messaging_type\": \"RESPONSE\",\n  \"message\": {\n    \"text\": {{ JSON.stringify($node[\"Message a model\"].json.output[0].content[0].text) }}\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "0c7b11b7-4ed4-4246-a4b7-6e16902033d5",
+      "name": "reply to sender",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const conversationId = $json.conversation_id;\nconst accessToken = \"\";\n\nlet allMessages = [];\nlet url = `https://graph.facebook.com/v25.0/${conversationId}/messages?fields=message,from,created_time&access_token=${accessToken}`;\n\nwhile (url) {\n  try {\n    const response = await this.helpers.httpRequest({\n      method: 'GET',\n      url: url,\n      json: true,\n    });\n\n    const data = response.data || [];\n    allMessages = allMessages.concat(data);\n\n    url = response.paging?.next || null;\n\n  } catch (error) {\n    console.log(\"API ERROR:\", error.message);\n    break;\n  }\n}\n\nreturn [\n  {\n    json: {\n      all_messages: allMessages\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        352,
+        0
+      ],
+      "id": "c0235517-614e-4e38-bfb8-334903d17bed",
+      "name": "get full history"
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        0
+      ],
+      "id": "294db416-99cc-44a8-8260-d073b9f88d25",
+      "name": "Wait",
+      "webhookId": "09ee2ca1-800c-488f-9cf2-ec301ed35378"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Instagram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "get all participants with id's",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "format history": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get all participants with id's": {
+      "main": [
+        [
+          {
+            "node": "metch sender Id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "metch sender Id": {
+      "main": [
+        [
+          {
+            "node": "get full history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get full history": {
+      "main": [
+        [
+          {
+            "node": "format history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "reply to sender",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "3b1db83c-85e1-4221-ac10-f4ec34b3bf90",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4ee3c939f3950d1b3344d23002bad972e75019522e486126125d46e9c663bb76"
+  },
+  "id": "TbAlEuw9yXgxicph",
+  "tags": []
+}
